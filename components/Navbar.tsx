@@ -5,7 +5,7 @@ import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import { useState, type ReactNode } from 'react'
 
-type DropdownKey = 'tentang' | 'kegiatan' | null
+type DropdownKey = 'tentang' | 'kegiatan' | 'sertifikat' | null
 
 export default function Navbar() {
   const pathname = usePathname()
@@ -61,7 +61,7 @@ export default function Navbar() {
 
       <div className="relative flex items-center justify-between gap-3 h-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 z-10 lg:grid lg:grid-cols-[38%_1fr] lg:items-center lg:justify-normal">
         <Link href="/" className="flex items-center gap-2 sm:gap-3 no-underline min-w-0 flex-1 overflow-hidden lg:pr-6 lg:flex-none">
-          <div className="bg-white p-1.5 rounded shadow-md flex items-center justify-center h-[48px] w-[48px] sm:h-[52px] sm:w-[52px] xl:h-[56px] xl:w-[56px] shrink-0">
+          <div className="p-1.5 rounded flex items-center justify-center h-[48px] w-[48px] sm:h-[52px] sm:w-[52px] xl:h-[56px] xl:w-[56px] shrink-0">
             <Image
               src="/images/WKI_logo.png"
               alt="PT. Wijaya Kencana Indonesia Logo"
@@ -113,6 +113,7 @@ export default function Navbar() {
             onMouseEnter={() => setOpenDropdown('kegiatan')}
             onMouseLeave={() => setOpenDropdown(null)}
           >
+          
             <button className={dropdownButtonClass(isActivePrefix('/kegiatan'))}>
               KEGIATAN PERUSAHAAN
               <ChevronIcon open={openDropdown === 'kegiatan'} />
@@ -127,10 +128,24 @@ export default function Navbar() {
               </div>
             )}
           </div>
-
-          <Link href="/sertifikat" className={navLinkClass('/sertifikat')}>
+          <div
+            className="relative"
+            onMouseEnter={() => setOpenDropdown('sertifikat')}
+            onMouseLeave={() => setOpenDropdown(null)}
+          >
+          <button className={dropdownButtonClass(isActivePrefix('/sertifikat'))}>
             SERTIFIKAT
-          </Link>
+            <ChevronIcon open={openDropdown === 'sertifikat'} />
+          </button>
+          {openDropdown === 'sertifikat' && (
+              <div className="absolute top-full left-0 pt-2 min-w-[240px] z-50">
+                <div className="bg-white rounded shadow-xl py-2">
+                  <DropdownLink href="/sertifikat">Sertifikat PHL</DropdownLink>
+                  <DropdownLink href="/sertifikat#FSC">Sertifikat FSC</DropdownLink>
+                </div>
+              </div>
+          )}
+          </div>
 
           <Link href="/kontak" className={navLinkClass('/kontak')}>
             HUBUNGI KAMI
@@ -162,7 +177,7 @@ export default function Navbar() {
             </button>
             {mobileTentangOpen && (
               <div className="bg-[#0a4f78]">
-                <MobileSubLink href="/tentang">Profil Perusahaan</MobileSubLink>
+                <MobileSubLink href="/sertifikat">Profil Perusahaan</MobileSubLink>
                 <MobileSubLink href="/tentang#visi-misi">Visi &amp; Misi</MobileSubLink>
                 <MobileSubLink href="/tentang#struktur-organisasi">Struktur Organisasi</MobileSubLink>
               </div>

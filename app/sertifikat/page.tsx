@@ -9,9 +9,11 @@ export const metadata: Metadata = {
 }
 
 const certificateFile = 'Sertifikat PHL PT WKI.pdf'
+const certificateFSCFile ='Scanned FSC FM_WKI.pdf'
 
 export default function SertifikatPage() {
   const href = `/${encodeURIComponent(certificateFile)}`
+  const href2 = `/${encodeURIComponent(certificateFSCFile)}`
 
   return (
     <div className="bg-white">
@@ -29,9 +31,9 @@ export default function SertifikatPage() {
 
         <div className="relative max-w-7xl mx-auto px-8 py-20">
           <p className="uppercase tracking-[0.25em] text-white/70 text-xs mb-4">Sertifikat</p>
-          <h1 className="text-3xl md:text-5xl font-bold max-w-3xl leading-tight mb-4">Sertifikat PHL PT. Wijaya Kencana Indonesia</h1>
+          <h1 className="text-3xl md:text-5xl font-bold max-w-3xl leading-tight mb-4">Sertifikat PHL & FSC PT. Wijaya Kencana Indonesia</h1>
           <p className="max-w-3xl text-white/85 text-base md:text-lg leading-relaxed">
-            Dokumen sertifikasi Pengelolaan Hutan Lestari (PHL) yang menunjukkan komitmen perusahaan terhadap pengelolaan hutan yang bertanggung jawab.
+            Dokumen sertifikasi Pengelolaan Hutan Lestari (PHL) dan Forest Stewardship Council (FSC) yang menunjukkan komitmen perusahaan terhadap pengelolaan hutan yang bertanggung jawab dan berkelanjutan sesuai standar internasional.
           </p>
         </div>
       </section>
@@ -59,6 +61,37 @@ export default function SertifikatPage() {
             </p>
             <Link
               href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center rounded-lg bg-[#0B5E8E] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#095177]"
+            >
+              Buka PDF
+            </Link>
+          </div>
+        </article>
+      </section>
+      <section id="FSC" className="max-w-7xl mx-auto px-8 py-16">
+        <div className="flex items-end justify-between gap-6 mb-8">
+          <div>
+            <h2 className="text-2xl md:text-3xl font-bold text-[#0B5E8E]">Sertifikat FSC</h2>
+            <div className="w-16 h-1 bg-[#FF7733] mt-3" />
+          </div>
+        </div>
+        <article className="group overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg max-w-xl">
+          <div className="bg-[#F3F4F6]">
+            <div className="relative aspect-[16/11] w-full overflow-hidden bg-[#EEF2F7]">
+              <PdfThumbnail src={href2} title="Sertifikat FSC PT WKI" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/0 via-white/0 to-black/10" />
+            </div>
+          </div>
+
+          <div className="p-6">
+            <h3 className="text-lg font-semibold text-gray-800 mb-2">Sertifikat FSC PT WKI</h3>
+            <p className="text-sm text-gray-500 mb-4">
+              Sertifikat Forest Stewardship Council PT. Wijaya Kencana Indonesia.
+            </p>
+            <Link
+              href={href2}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center rounded-lg bg-[#0B5E8E] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#095177]"

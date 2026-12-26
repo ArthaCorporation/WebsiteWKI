@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import HeroCarousel from '@/components/HeroCarousel'
 import Link from 'next/link'
+import Image from 'next/image'
 
 export const metadata: Metadata = {
   title: 'PT. Wijaya Kencana Indonesia — Pemanfaatan Hutan Lestari',
@@ -54,6 +55,12 @@ export default function BerandaPage() {
             >
               KEBIJAKAN
             </Link>
+            <div
+            className="items-center flex justify-evenly"
+            >
+              <Image src="/Indonesian_Legal_Wood.png" alt="Indonesian Legal Wood" width="150" height="100"/> 
+              <Image src="/Logo_FSC.png" alt="Indonesian Legal Wood" width="150" height="100"/> 
+            </div>
           </div>
         </div>
       </section>
