@@ -1,10 +1,25 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { PDF_VIEWER_HEADER_NAME, PDF_VIEWER_HEADER_VALUE } from '@/lib/documents'
 
 type PdfThumbnailProps = {
   src: string
   title: string
+}
+
+type PdfLoadingTask = {
+  promise: Promise<{
+    getPage: (n: number) => Promise<{
+      getViewport: (o: { scale: number }) => { width: number; height: number }
+      render: (p: {
+        canvasContext: CanvasRenderingContext2D
+        canvas: HTMLCanvasElement
+        viewport: { width: number; height: number }
+      }) => { promise: Promise<void> }
+    }>
+  }>
+  destroy: () => Promise<void>
 }
 
 export default function PdfThumbnail({ src, title }: PdfThumbnailProps) {
@@ -13,16 +28,33 @@ export default function PdfThumbnail({ src, title }: PdfThumbnailProps) {
 
   useEffect(() => {
     let cancelled = false
+    const controller = new AbortController()
 
     const renderThumbnail = async () => {
-      let loadingTask: { promise: Promise<any>; destroy: () => Promise<void> } | null = null
+      let loadingTask: PdfLoadingTask | null = null
 
       try {
+        const response = await fetch(src, {
+          headers: {
+            [PDF_VIEWER_HEADER_NAME]: PDF_VIEWER_HEADER_VALUE,
+          },
+          cache: 'no-store',
+          signal: controller.signal,
+        })
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`)
+        }
+
+        const buffer = await response.arrayBuffer()
+        if (cancelled) return
+
         const { GlobalWorkerOptions, getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs')
 
         GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/legacy/build/pdf.worker.mjs', import.meta.url).toString()
 
-        loadingTask = getDocument({ url: src })
+        loadingTask = getDocument({ data: new Uint8Array(buffer) }) as unknown as PdfLoadingTask
+
         const pdf = await loadingTask.promise
         const page = await pdf.getPage(1)
         const viewport = page.getViewport({ scale: 1.4 })
@@ -41,8 +73,8 @@ export default function PdfThumbnail({ src, title }: PdfThumbnailProps) {
         if (!cancelled) {
           setImageSrc(canvas.toDataURL('image/jpeg', 0.82))
         }
-      } catch {
-        if (!cancelled) {
+      } catch (err) {
+        if (!cancelled && !(err instanceof DOMException && err.name === 'AbortError')) {
           setHasError(true)
         }
       } finally {
@@ -56,6 +88,7 @@ export default function PdfThumbnail({ src, title }: PdfThumbnailProps) {
 
     return () => {
       cancelled = true
+      controller.abort()
     }
   }, [src])
 
@@ -73,9 +106,19 @@ export default function PdfThumbnail({ src, title }: PdfThumbnailProps) {
   }
 
   return (
-    <div className="absolute inset-0 overflow-hidden bg-white">
+    <div
+      className="absolute inset-0 overflow-hidden bg-white select-none"
+      onContextMenu={(e) => e.preventDefault()}
+      onDragStart={(e) => e.preventDefault()}
+    >
       {imageSrc ? (
-        <img src={imageSrc} alt={`Pratinjau ${title}`} className="h-full w-full object-cover object-top" loading="lazy" />
+        <img
+          src={imageSrc}
+          alt={`Pratinjau ${title}`}
+          draggable={false}
+          className="h-full w-full object-cover object-top pointer-events-none select-none"
+          loading="lazy"
+        />
       ) : (
         <div className="flex h-full w-full items-center justify-center bg-gradient-to-b from-white to-gray-200 text-gray-400">
           <div className="space-y-3 text-center">

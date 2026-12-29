@@ -1,5 +1,6 @@
-import Link from 'next/link'
 import PdfThumbnail from '@/components/PdfThumbnail'
+import PdfViewerButton from '@/components/PdfViewerButton'
+import { getDocumentApiUrl } from '@/lib/documents'
 
 type KegiatanDocumentCardProps = {
   title: string
@@ -7,12 +8,8 @@ type KegiatanDocumentCardProps = {
   file: string
 }
 
-function kegiatanFileHref(file: string) {
-  return `/kegiatan/${file.split('/').map((segment) => encodeURIComponent(segment)).join('/')}`
-}
-
 export default function KegiatanDocumentCard({ title, description, file }: KegiatanDocumentCardProps) {
-  const href = kegiatanFileHref(file)
+  const href = getDocumentApiUrl(`kegiatan/${file}`)
 
   return (
     <article className="group overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg max-w-xl">
@@ -26,14 +23,7 @@ export default function KegiatanDocumentCard({ title, description, file }: Kegia
       <div className="p-6">
         <h3 className="text-lg font-semibold text-gray-800 mb-2">{title}</h3>
         {description && <p className="text-sm text-gray-500 mb-4">{description}</p>}
-        <Link
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center justify-center rounded-lg bg-[#0B5E8E] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#095177]"
-        >
-          Buka PDF
-        </Link>
+        <PdfViewerButton src={href} title={title} />
       </div>
     </article>
   )

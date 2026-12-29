@@ -1,5 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  outputFileTracingIncludes: {
+    '/api/documents/[...slug]': ['./documents/**/*'],
+  },
   async redirects() {
     return [
       {

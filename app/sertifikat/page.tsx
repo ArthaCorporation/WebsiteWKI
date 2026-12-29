@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import Link from 'next/link'
 import PdfThumbnail from '@/components/PdfThumbnail'
+import PdfViewerButton from '@/components/PdfViewerButton'
+import { getDocumentApiUrl } from '@/lib/documents'
 
 export const metadata: Metadata = {
   title: 'Sertifikat - PT. Wijaya Kencana Indonesia',
@@ -12,8 +13,8 @@ const certificateFile = 'Sertifikat PHL PT WKI.pdf'
 const certificateFSCFile ='Scanned FSC FM_WKI.pdf'
 
 export default function SertifikatPage() {
-  const href = `/${encodeURIComponent(certificateFile)}`
-  const href2 = `/${encodeURIComponent(certificateFSCFile)}`
+  const href = getDocumentApiUrl(certificateFile)
+  const href2 = getDocumentApiUrl(certificateFSCFile)
 
   return (
     <div className="bg-white">
@@ -59,14 +60,7 @@ export default function SertifikatPage() {
             <p className="text-sm text-gray-500 mb-4">
               Sertifikat Pengelolaan Hutan Lestari PT. Wijaya Kencana Indonesia.
             </p>
-            <Link
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center rounded-lg bg-[#0B5E8E] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#095177]"
-            >
-              Buka PDF
-            </Link>
+            <PdfViewerButton src={href} title="Sertifikat PHL PT WKI" />
           </div>
         </article>
       </section>
@@ -90,14 +84,7 @@ export default function SertifikatPage() {
             <p className="text-sm text-gray-500 mb-4">
               Sertifikat Forest Stewardship Council PT. Wijaya Kencana Indonesia.
             </p>
-            <Link
-              href={href2}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center rounded-lg bg-[#0B5E8E] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#095177]"
-            >
-              Buka PDF
-            </Link>
+            <PdfViewerButton src={href2} title="Sertifikat FSC PT WKI" />
           </div>
         </article>
       </section>

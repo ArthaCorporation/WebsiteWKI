@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import Link from 'next/link'
 import PdfThumbnail from '@/components/PdfThumbnail'
+import PdfViewerButton from '@/components/PdfViewerButton'
+import { getDocumentApiUrl } from '@/lib/documents'
 
 export const metadata: Metadata = {
   title: 'Kebijakan Perusahaan - PT. Wijaya Kencana Indonesia',
@@ -120,13 +121,13 @@ export default function KebijakanPage() {
             <div className="w-16 h-1 bg-[#FF7733] mt-3" />
           </div>
           <p className="text-sm md:text-base text-gray-500 max-w-xl text-right">
-            Klik untuk membuka atau mengunduh file PDF yang tersimpan di folder publik situs.
+            Klik untuk melihat dokumen kebijakan PT. Wijaya Kencana Indonesia secara langsung di situs.
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
           {documents.map((document) => {
-            const href = `/kebijakan/${encodeURIComponent(document.file)}`
+            const href = getDocumentApiUrl(`kebijakan/${document.file}`)
 
             return (
               <article
@@ -152,14 +153,7 @@ export default function KebijakanPage() {
                   </div>
 
                   <div className="flex flex-wrap gap-3">
-                  <Link
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center rounded-lg bg-[#0B5E8E] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#095177]"
-                  >
-                    Buka PDF
-                  </Link>
+                    <PdfViewerButton src={href} title={document.title} />
                   </div>
                 </div>
               </article>

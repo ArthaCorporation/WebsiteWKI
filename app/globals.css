@@ -1,3 +1,9 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@media print {
+  [data-pdf-viewer-protected='true'] {
+    display: none !important;
+  }
+}

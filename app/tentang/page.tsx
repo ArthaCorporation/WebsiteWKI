@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import PdfThumbnail from '@/components/PdfThumbnail'
+import PdfViewerButton from '@/components/PdfViewerButton'
+import { getDocumentApiUrl } from '@/lib/documents'
 
 export const metadata: Metadata = {
   title: 'Tentang Kami - PT. Wijaya Kencana Indonesia',
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
 }
 
 const strukturOrganisasiFile = 'Struktur Organisasi PT WKI 2025.pdf'
+const strukturOrganisasiUrl = getDocumentApiUrl(strukturOrganisasiFile)
 
 export default function TentangPage() {
   return (
@@ -107,7 +109,7 @@ export default function TentangPage() {
         <article className="group overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg max-w-2xl">
           <div className="bg-[#F3F4F6]">
             <div className="relative aspect-[16/11] w-full overflow-hidden bg-[#EEF2F7]">
-              <PdfThumbnail src={`/${encodeURIComponent(strukturOrganisasiFile)}`} title="Struktur Organisasi PT WKI 2025" />
+              <PdfThumbnail src={strukturOrganisasiUrl} title="Struktur Organisasi PT WKI 2025" />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/0 via-white/0 to-black/10" />
             </div>
           </div>
@@ -117,14 +119,7 @@ export default function TentangPage() {
             <p className="text-sm text-gray-500 mb-4">
               Struktur organisasi resmi PT. Wijaya Kencana Indonesia.
             </p>
-            <Link
-              href={`/${encodeURIComponent(strukturOrganisasiFile)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center rounded-lg bg-[#0B5E8E] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#095177]"
-            >
-              Buka PDF
-            </Link>
+            <PdfViewerButton src={strukturOrganisasiUrl} title="Struktur Organisasi PT WKI 2025" />
           </div>
         </article>
       </section>
