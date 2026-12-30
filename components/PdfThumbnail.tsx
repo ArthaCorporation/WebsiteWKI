@@ -78,8 +78,12 @@ export default function PdfThumbnail({ src, title }: PdfThumbnailProps) {
           setHasError(true)
         }
       } finally {
-        if (loadingTask) {
-          await loadingTask.destroy()
+        if (loadingTask && typeof loadingTask.destroy === 'function') {
+          try {
+            await loadingTask.destroy()
+          } catch {
+            // Ignore cleanup errors on unmount
+          }
         }
       }
     }

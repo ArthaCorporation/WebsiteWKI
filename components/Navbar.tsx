@@ -13,11 +13,13 @@ export default function Navbar() {
   const [openDropdown, setOpenDropdown] = useState<DropdownKey>(null)
   const [mobileTentangOpen, setMobileTentangOpen] = useState(false)
   const [mobileKegiatanOpen, setMobileKegiatanOpen] = useState(false)
+  const [mobileSertifikatOpen, setMobileSertifikatOpen] = useState(false)
 
   const closeMobileMenu = () => {
     setMobileOpen(false)
     setMobileTentangOpen(false)
     setMobileKegiatanOpen(false)
+    setMobileSertifikatOpen(false)
   }
 
   const isActive = (path: string) => pathname === path
@@ -177,7 +179,7 @@ export default function Navbar() {
             </button>
             {mobileTentangOpen && (
               <div className="bg-[#0a4f78]">
-                <MobileSubLink href="/sertifikat">Profil Perusahaan</MobileSubLink>
+                <MobileSubLink href="/tentang">Profil Perusahaan</MobileSubLink>
                 <MobileSubLink href="/tentang#visi-misi">Visi &amp; Misi</MobileSubLink>
                 <MobileSubLink href="/tentang#struktur-organisasi">Struktur Organisasi</MobileSubLink>
               </div>
@@ -201,7 +203,19 @@ export default function Navbar() {
               </div>
             )}
 
-            <Link href="/sertifikat" className="text-white px-8 py-3 hover:bg-white/20 active:bg-white/30 text-sm font-medium transition-colors" onClick={closeMobileMenu}>SERTIFIKAT</Link>
+            <button
+              className="text-white px-8 py-3 hover:bg-white/20 active:bg-white/30 text-sm font-medium transition-colors flex items-center justify-between w-full text-left"
+              onClick={() => setMobileSertifikatOpen(!mobileSertifikatOpen)}
+            >
+              SERTIFIKAT
+              <ChevronIcon open={mobileSertifikatOpen} />
+            </button>
+            {mobileSertifikatOpen && (
+              <div className="bg-[#0a4f78]">
+                <MobileSubLink href="/sertifikat">Sertifikat PHL</MobileSubLink>
+                <MobileSubLink href="/sertifikat#FSC">Sertifikat FSC</MobileSubLink>
+              </div>
+            )}
             <Link href="/kontak" className="text-white px-8 py-3 hover:bg-white/20 active:bg-white/30 text-sm font-medium transition-colors" onClick={closeMobileMenu}>HUBUNGI KAMI</Link>
           </div>
         </div>

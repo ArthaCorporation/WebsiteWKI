@@ -26,6 +26,10 @@ type PdfPageProxy = {
 type PdfDocumentProxy = {
   numPages: number
   getPage: (pageNumber: number) => Promise<PdfPageProxy>
+}
+
+type PdfLoadingTask = {
+  promise: Promise<PdfDocumentProxy>
   destroy: () => Promise<void>
 }
 
@@ -43,6 +47,17 @@ type PdfPageCanvasProps = {
   containerWidth: number
   scrollRoot: HTMLDivElement | null
   registerRef: (pageNumber: number, el: HTMLDivElement | null) => void
+}
+
+function safeDestroyTask(task: PdfLoadingTask | null) {
+  if (!task || typeof task.destroy !== 'function') return
+  try {
+    void Promise.resolve(task.destroy()).catch(() => {
+      // Ignore worker teardown errors during unmount
+    })
+  } catch {
+    // Never let cleanup throw synchronously into React's error boundary
+  }
 }
 
 function PdfPageCanvas({
@@ -203,6 +218,12 @@ export default function PdfViewerModal({ src, title, isOpen, onClose }: PdfViewe
   const [scrollRoot, setScrollRoot] = useState<HTMLDivElement | null>(null)
 
   const pageRefs = useRef<Map<number, HTMLDivElement>>(new Map())
+  const onCloseRef = useRef(onClose)
+  const pushedHistoryRef = useRef(false)
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
 
   useEffect(() => {
     setMounted(true)
@@ -215,6 +236,43 @@ export default function PdfViewerModal({ src, title, isOpen, onClose }: PdfViewe
       pageRefs.current.delete(pageNumber)
     }
   }, [])
+
+  // Handle browser/mobile Back button so pressing Back closes the modal cleanly
+  useEffect(() => {
+    if (!isOpen) return
+
+    try {
+      const currentState =
+        window.history.state && typeof window.history.state === 'object' ? window.history.state : {}
+      window.history.pushState({ ...currentState, __wkiPdfModal: true }, '')
+      pushedHistoryRef.current = true
+    } catch {
+      pushedHistoryRef.current = false
+    }
+
+    const handlePopState = () => {
+      if (pushedHistoryRef.current) {
+        pushedHistoryRef.current = false
+        onCloseRef.current()
+      }
+    }
+
+    window.addEventListener('popstate', handlePopState)
+
+    return () => {
+      window.removeEventListener('popstate', handlePopState)
+      if (pushedHistoryRef.current) {
+        pushedHistoryRef.current = false
+        try {
+          if (window.history.state && window.history.state.__wkiPdfModal) {
+            window.history.back()
+          }
+        } catch {
+          // Ignore history cleanup errors
+        }
+      }
+    }
+  }, [isOpen])
 
   // Measure available width for responsive fit-to-width rendering
   useEffect(() => {
@@ -239,7 +297,7 @@ export default function PdfViewerModal({ src, title, isOpen, onClose }: PdfViewe
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose()
+        onCloseRef.current()
         return
       }
 
@@ -255,7 +313,7 @@ export default function PdfViewerModal({ src, title, isOpen, onClose }: PdfViewe
       document.body.style.overflow = prevOverflow
       window.removeEventListener('keydown', handleKeyDown, true)
     }
-  }, [isOpen, onClose])
+  }, [isOpen])
 
   // Fetch protected PDF bytes and open with pdfjs-dist
   useEffect(() => {
@@ -263,8 +321,7 @@ export default function PdfViewerModal({ src, title, isOpen, onClose }: PdfViewe
 
     let cancelled = false
     const controller = new AbortController()
-    let loadedPdf: PdfDocumentProxy | null = null
-    let loadingTask: { promise: Promise<PdfDocumentProxy>; destroy: () => Promise<void> } | null = null
+    let loadingTask: PdfLoadingTask | null = null
 
     setLoading(true)
     setError(null)
@@ -293,18 +350,14 @@ export default function PdfViewerModal({ src, title, isOpen, onClose }: PdfViewe
         const { GlobalWorkerOptions, getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs')
         GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/legacy/build/pdf.worker.mjs', import.meta.url).toString()
 
-        loadingTask = getDocument({ data: new Uint8Array(buffer) }) as unknown as {
-          promise: Promise<PdfDocumentProxy>
-          destroy: () => Promise<void>
-        }
+        loadingTask = getDocument({ data: new Uint8Array(buffer) }) as unknown as PdfLoadingTask
 
         const pdf = await loadingTask.promise
         if (cancelled) {
-          await pdf.destroy()
+          safeDestroyTask(loadingTask)
           return
         }
 
-        loadedPdf = pdf
         setPdfDoc(pdf)
         setNumPages(pdf.numPages)
         setLoading(false)
@@ -322,11 +375,7 @@ export default function PdfViewerModal({ src, title, isOpen, onClose }: PdfViewe
     return () => {
       cancelled = true
       controller.abort()
-      if (loadedPdf) {
-        void loadedPdf.destroy()
-      } else if (loadingTask) {
-        void loadingTask.destroy()
-      }
+      safeDestroyTask(loadingTask)
     }
   }, [isOpen, src])
 
@@ -445,7 +494,7 @@ export default function PdfViewerModal({ src, title, isOpen, onClose }: PdfViewe
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={() => onCloseRef.current()}
             aria-label="Tutup penampil dokumen"
             className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-3 py-1.5 text-xs font-semibold hover:bg-white/25 transition-colors sm:text-sm"
           >
@@ -460,7 +509,7 @@ export default function PdfViewerModal({ src, title, isOpen, onClose }: PdfViewe
         ref={setScrollRoot}
         onClick={(e) => {
           if (e.target === e.currentTarget) {
-            onClose()
+            onCloseRef.current()
           }
         }}
         className="flex-1 overflow-auto px-4 py-6 sm:px-8"
@@ -480,7 +529,7 @@ export default function PdfViewerModal({ src, title, isOpen, onClose }: PdfViewe
               <p className="text-sm font-medium text-gray-800 mb-4">{error}</p>
               <button
                 type="button"
-                onClick={onClose}
+                onClick={() => onCloseRef.current()}
                 className="rounded-lg bg-[#0B5E8E] px-4 py-2 text-sm font-semibold text-white hover:bg-[#095177]"
               >
                 Tutup
